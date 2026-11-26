@@ -4,3 +4,5 @@
 !docker/v0.31.0/build_wheels.sh
 !docker/v0.31.0/llmscaler_transformers_compat.py
 !docker/v0.31.0/llmscaler_transformers_compat.pth
+!custom-esimd-kernels-vllm/
+!custom-esimd-kernels-vllm/**

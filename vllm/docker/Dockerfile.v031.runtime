@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1.7
-# Context: vllm/, plus wheels containing the two custom wheels and SHA256SUMS.
+# Context: vllm/, plus wheels containing the three custom wheels and SHA256SUMS.
 ARG XPU_BASE=vllm/vllm-openai-xpu@sha256:95ac815038c4b3537b173798bfe3b89bdf525a52bd653cd14d4deb01f1062be7
 FROM ${XPU_BASE} AS runtime
 ARG http_proxy
 ARG https_proxy
 ARG no_proxy
 ENV UV_NATIVE_TLS=true \
-    VLLM_WORKER_MULTIPROC_METHOD=spawn
+    VLLM_WORKER_MULTIPROC_METHOD=spawn \
+    VLLM_SYM_INT4_WEIGHT_QUANT_BACKEND=xpu_esimd
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 WORKDIR /llm/
 COPY --from=wheels . /opt/wheels/

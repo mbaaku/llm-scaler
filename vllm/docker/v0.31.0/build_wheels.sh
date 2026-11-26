@@ -21,5 +21,12 @@ cp /opt/venv/lib/python3.12/site-packages/vllm/vllm-rs vllm/
 cp /opt/venv/lib/python3.12/site-packages/vllm/_rust_*.so vllm/
 VLLM_TARGET_DEVICE=xpu VLLM_VERSION_OVERRIDE=0.31.0+xpu.llmscaler \
   uv run --active --no-project python -m build --wheel --no-isolation --skip-dependency-check --outdir /opt/wheels
+# Custom ESIMD kernels: vllm/model_executor/models/qwen3_next.py imports
+# custom_esimd_kernels_vllm for the Qwen3.5/3.6 ESIMD decode paths and falls
+# back to generic kernels without it. Same recipe as vllm/docker/Dockerfile.
+cd /src/custom-esimd-kernels-vllm
+sed -i 's/c++17/c++20/g' setup.py esimd_build_extention.py
+TORCH_XPU_ARCH_LIST="${ESIMD_TORCH_XPU_ARCH_LIST:-bmg-g21}" MAX_JOBS=1 \
+  python setup.py bdist_wheel --dist-dir /opt/wheels
 cd /opt/wheels
 sha256sum *.whl > SHA256SUMS

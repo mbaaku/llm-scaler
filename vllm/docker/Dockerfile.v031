@@ -26,11 +26,13 @@ RUN curl -fsSL --retry 3 https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-
 
 FROM native-builder AS wheels
 ARG MAX_JOBS=16
+ARG ESIMD_TORCH_XPU_ARCH_LIST=bmg-g21
 COPY --from=kernels-source . /src/vllm-xpu-kernels/
 COPY --from=vllm-source . /src/vllm/
+COPY custom-esimd-kernels-vllm /src/custom-esimd-kernels-vllm/
 COPY docker/v0.31.0/build_wheels.sh /opt/build_wheels.sh
 RUN --mount=type=tmpfs,target=/build \
-    MAX_JOBS=${MAX_JOBS} bash /opt/build_wheels.sh
+    MAX_JOBS=${MAX_JOBS} ESIMD_TORCH_XPU_ARCH_LIST=${ESIMD_TORCH_XPU_ARCH_LIST} bash /opt/build_wheels.sh
 
 FROM scratch AS wheel-export
 COPY --from=wheels /opt/wheels/ /
@@ -40,7 +42,8 @@ ARG http_proxy
 ARG https_proxy
 ARG no_proxy
 ENV UV_NATIVE_TLS=true \
-    VLLM_WORKER_MULTIPROC_METHOD=spawn
+    VLLM_WORKER_MULTIPROC_METHOD=spawn \
+    VLLM_SYM_INT4_WEIGHT_QUANT_BACKEND=xpu_esimd
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 WORKDIR /llm/
 COPY --from=wheels /opt/wheels/ /opt/wheels/
